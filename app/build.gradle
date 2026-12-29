@@ -26,11 +26,12 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.xjs.ehviewer"
+        applicationId "com.xjs.ehviewer.zqy"
         minSdkVersion 23
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 30
-        versionCode 111
+        // zqy: 高于上次发布（2.0.2.6 / versionCode 112），保证覆盖安装被识别为升级
+        versionCode 113
         versionName "2.0.2.11"
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += ['zh', 'zh-rCN', 'zh-rHK', 'zh-rTW', 'es', 'ja', 'ko', 'fr', 'de', 'th']
@@ -38,7 +39,7 @@ android {
         multiDexEnabled true
         ndk {
             moduleName "native-lib"
-            abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            abiFilters "arm64-v8a"
         }
         externalNativeBuild {
             cmake {
@@ -54,15 +55,27 @@ android {
         checkReleaseBuilds true
     }
 
+    signingConfigs {
+        // 弱签名（与上游 azure-pipelines 一致）：test.key / 密码 123456 / alias 1234
+        // 仅用于自用安装，非应用市场发布签名；必须与历史 release 保持一致，否则无法覆盖安装
+        releaseKey {
+            storeFile file('../test.key')
+            storePassword '123456'
+            keyAlias '1234'
+            keyPassword '123456'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"com.hippo.ehviewer.fileprovider"'
+            signingConfig signingConfigs.releaseKey
+            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"com.xjs.ehviewer.zqy.fileprovider"'
         }
         debug {
             applicationIdSuffix ".debug"
-            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"com.hippo.ehviewer.debug.fileprovider"'
+            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"com.xjs.ehviewer.zqy.debug.fileprovider"'
         }
     }
 
